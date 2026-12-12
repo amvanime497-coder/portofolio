@@ -123,12 +123,21 @@ new IntersectionObserver(([e])=>{if(!atTop&&e.intersectionRatio>=.5){atTop=true;
 else if(atTop&&e.intersectionRatio<.2){atTop=false;if(!drag)leaving=true}},{threshold:[0,.2,.5]}).observe(document.querySelector("main>header"));}
 </script>
 <style>
-/* Di HP: animasi otomatis dimatikan, geser manual dengan jari */
-@media(max-width:700px),(pointer:coarse){
-.marq{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;touch-action:pan-x pan-y}
-.marq::-webkit-scrollbar{display:none}
-.marq .track{animation:none;transform:none}
-.marq .track>[aria-hidden="true"]{display:none}
-.marq .track>*{scroll-snap-align:start}
+/* Di HP: teks & sertifikat tetap bergerak otomatis. Berhenti sebentar saat disentuh. */
+.marq{touch-action:pan-y}
+.marq.hold .track{animation-play-state:paused}
+@media(hover:none){
+.marq:hover .track,.marq:focus-within .track{animation-play-state:running}
+.marq.hold .track{animation-play-state:paused}
 }
-</style></body></html>
+</style>
+<script>
+document.querySelectorAll(".marq").forEach(m=>{let t;
+const hold=()=>{clearTimeout(t);m.classList.add("hold")};
+const free=()=>{clearTimeout(t);t=setTimeout(()=>m.classList.remove("hold"),1200)};
+m.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")hold()});
+m.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")free()});
+m.addEventListener("pointercancel",free);
+});
+</script>
+</body></html>
