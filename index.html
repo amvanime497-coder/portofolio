@@ -123,12 +123,16 @@ new IntersectionObserver(([e])=>{if(!atTop&&e.intersectionRatio>=.5){atTop=true;
 else if(atTop&&e.intersectionRatio<.2){atTop=false;if(!drag)leaving=true}},{threshold:[0,.2,.5]}).observe(document.querySelector("main>header"));}
 </script>
 <style>
-/* Di HP: teks & sertifikat tetap bergerak otomatis. Berhenti sebentar saat disentuh. */
+/* Di HP: strip teks tetap bergerak otomatis (CSS), berhenti sebentar saat disentuh */
 .marq{touch-action:pan-y}
 .marq.hold .track{animation-play-state:paused}
 @media(hover:none){
 .marq:hover .track,.marq:focus-within .track{animation-play-state:running}
 .marq.hold .track{animation-play-state:paused}
+/* Web & sertifikat: gerak otomatis lewat JS + bisa digeser jari */
+#proyek .marq,#sertifikat .marq{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#proyek .marq::-webkit-scrollbar,#sertifikat .marq::-webkit-scrollbar{display:none}
+#proyek .marq .track,#sertifikat .marq .track{animation:none!important;transform:none}
 }
 </style>
 <script>
@@ -139,5 +143,31 @@ m.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")hold()});
 m.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")free()});
 m.addEventListener("pointercancel",free);
 });
+if(matchMedia("(hover:none)").matches){
+document.querySelectorAll("#proyek .marq,#sertifikat .marq").forEach(m=>{
+const tr=m.firstElementChild;let pos=0,ready=false,touching=false,last=0,prev;
+const SPEED=50;
+m.addEventListener("touchstart",()=>{touching=true},{passive:true});
+m.addEventListener("touchend",()=>{touching=false;last=performance.now()},{passive:true});
+m.addEventListener("touchcancel",()=>{touching=false;last=performance.now()},{passive:true});
+m.addEventListener("scroll",()=>{if(Math.abs(m.scrollLeft-pos)>2)last=performance.now()},{passive:true});
+const tick=now=>{
+const half=tr.scrollWidth/2;
+if(half>0){
+if(!ready){m.scrollLeft=pos=half;ready=true}
+else{
+const dt=(now-(prev||now))/1000;
+if(touching||now-last<1500){pos=m.scrollLeft}
+else{pos+=SPEED*dt;m.scrollLeft=pos}
+if(!touching){
+if(m.scrollLeft>=half*1.5){pos=m.scrollLeft-half;m.scrollLeft=pos}
+else if(m.scrollLeft<=half*.5){pos=m.scrollLeft+half;m.scrollLeft=pos}
+}
+}
+}
+prev=now;requestAnimationFrame(tick)};
+requestAnimationFrame(tick);
+});
+}
 </script>
 </body></html>
